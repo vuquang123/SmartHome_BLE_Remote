@@ -1,0 +1,51 @@
+# Build outputs
+build/
+dist/
+Debug/
+Release/
+.gradle/
+managed_components/
+*.apk
+*.aab
+*.class
+*.dex
+*.o
+*.obj
+*.elf
+*.map
+*.hex
+*.bin
+*.exe
+*.lst
+*.log
+
+# ESP-IDF regenerates this from sdkconfig.defaults
+/mcu1_esp32_idf/sdkconfig
+/mcu1_esp32_idf/sdkconfig.old
+
+# Local IDE, OS, and Python files
+.vscode/
+.idea/
+.metadata/
+.DS_Store
+Thumbs.db
+Desktop.ini
+~$*.docx
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local configuration and credentials
+local.properties
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.pem
+*.key
+secrets.h
+
+# Local copy of the Analog Devices reference
+/docs/uart-a-hardware-communication-protocol.pdf
