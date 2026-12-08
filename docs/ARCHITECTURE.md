@@ -4,10 +4,10 @@
 
 ```text
 [Điện thoại Android]
-   │  BLE Legacy Advertising (Company ID 0xFFFF, Magic "SH", không cần pair)
+   │  BLE Legacy Advertising (Company ID 0xFFFF, Magic "SH", Group "Nhom5")
    ▼
 [MCU1: ESP32 (ESP-IDF v6.1)]
-   │  - NimBLE Observer/Scanner lọc gói theo Magic "SH" + SEQ
+   │  - NimBLE kiểm tra Company ID, Magic và Group ID, rồi dùng SEQ để chống lặp
    │  - Đóng gói ADI Fig.13 UART Frame + Chờ ACK (tối đa 3 lần retry)
    │  - UART2 RX Event Task -> SRAM CircularBuffer_t (pHead/pTail)
    ▼  UART 115200 bps 8N1 (3.3V)
@@ -40,10 +40,13 @@
 | :--- | :--- | :--- |
 | `0..1` | 2 byte | `Company ID = 0xFFFF` (`FF FF`) |
 | `2..3` | 2 byte | `Magic ID = "SH"` (`53 48`) |
-| `4` | 1 byte | `SEQ` (1 byte, app dùng `0x01..0xFF`) |
-| `5` | 1 byte | `CMD` (`0x01..0x05`) |
-| `6` | 1 byte | `PARAM_LEN` |
-| `7..` | `PARAM_LEN` byte | Tham số lệnh |
+| `4..8` | 5 byte | Group ID `Nhom5` (ASCII `4E 68 6F 6D 35`) |
+| `9` | 1 byte | `SEQ` (app dùng `0x01..0xFF`) |
+| `10` | 1 byte | `CMD` (`0x01..0x05`) |
+| `11` | 1 byte | `PARAM_LEN` |
+| `12..` | `PARAM_LEN` byte | Tham số lệnh |
+
+ESP32 chỉ nhận Group ID `Nhom5` và chuyển `SEQ`, `CMD` cùng tham số sang khung UART.
 
 ### B. Chặng UART theo Figure 13
 ```text

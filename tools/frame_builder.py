@@ -14,6 +14,7 @@ FRAME_H1 = 0xAB
 FRAME_H2 = 0xCD
 FRAME_T1 = 0xE1
 FRAME_T2 = 0xE2
+BLE_PREFIX = b"SHNhom5"
 
 CMD_NAMES = {
     0x01: "SET_RELAY",
@@ -47,8 +48,8 @@ def build_uart_frame(cmd: int, data: bytes) -> bytes:
 
 
 def build_ble_mfg_data(seq: int, cmd: int, params: bytes) -> bytes:
-    # Payload after Company ID 0xFFFF: ['S', 'H', SEQ, CMD, PARAM_LEN, PARAMS...]
-    return bytes([0x53, 0x48, seq & 0xFF, cmd & 0xFF, len(params)]) + params
+    # Manufacturer payload after Company ID 0xFFFF.
+    return BLE_PREFIX + bytes([seq & 0xFF, cmd & 0xFF, len(params)]) + params
 
 
 def decode_uart_frame(raw: bytes) -> Tuple[int, bytes, int, int, bool]:
@@ -91,7 +92,7 @@ def run_self_test() -> int:
 
     # Vector 3: BLE Manufacturer Data for nRF Connect (Company ID 0xFFFF)
     ble = build_ble_mfg_data(1, 0x01, bytes([0x01, 0x01]))
-    assert ble == bytes([0x53, 0x48, 0x01, 0x01, 0x02, 0x01, 0x01])
+    assert ble == bytes.fromhex("53 48 4E 68 6F 6D 35 01 01 02 01 01")
 
     # Vector 4: Corrupt bit check
     bad = bytearray(frame)

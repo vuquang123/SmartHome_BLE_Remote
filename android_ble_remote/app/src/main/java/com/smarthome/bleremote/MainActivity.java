@@ -21,6 +21,7 @@ import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.widget.Toast;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /** Broadcasts SmartHome commands as BLE manufacturer data for the ESP32 bridge. */
@@ -28,6 +29,14 @@ public class MainActivity extends Activity implements RemoteDashboard.Actions {
     private static final int COMPANY_ID = 0xFFFF;
     private static final byte MAGIC_0 = 0x53;
     private static final byte MAGIC_1 = 0x48;
+    private static final String BLE_GROUP_ID = "Nhom5";
+    private static final byte[] BLE_GROUP_BYTES = BLE_GROUP_ID.getBytes(StandardCharsets.US_ASCII);
+    private static final int BLE_GROUP_OFFSET = 2;
+    private static final int BLE_SEQ = BLE_GROUP_OFFSET + BLE_GROUP_BYTES.length;
+    private static final int BLE_CMD = BLE_SEQ + 1;
+    private static final int BLE_PARAM_LEN = BLE_CMD + 1;
+    private static final int BLE_PARAMS = BLE_PARAM_LEN + 1;
+    private static final String STATE_PACKET = "transmittedNhom5Payload";
 
     private static final byte CMD_SET_RELAY = 0x01;
     private static final byte CMD_SET_PWM = 0x02;
@@ -72,7 +81,7 @@ public class MainActivity extends Activity implements RemoteDashboard.Actions {
             seqCounter = state.getInt("seqCounter", 1);
             lastCmd = state.getByte("lastCmd");
             lastParams = state.getByteArray("lastParams");
-            transmittedPayload = state.getByteArray("transmittedPayload");
+            transmittedPayload = state.getByteArray(STATE_PACKET);
             relayMask = state.getInt("relayMask");
             pwmDuty = state.getInt("pwmDuty");
             servoAngle = state.getInt("servoAngle");
@@ -113,7 +122,7 @@ public class MainActivity extends Activity implements RemoteDashboard.Actions {
         state.putInt("seqCounter", seqCounter);
         state.putByte("lastCmd", lastCmd);
         state.putByteArray("lastParams", lastParams);
-        state.putByteArray("transmittedPayload", transmittedPayload);
+        state.putByteArray(STATE_PACKET, transmittedPayload);
         state.putInt("relayMask", relayMask);
         state.putInt("pwmDuty", pwmDuty);
         state.putInt("servoAngle", servoAngle);
@@ -399,8 +408,8 @@ public class MainActivity extends Activity implements RemoteDashboard.Actions {
     }
 
     private void updatePacketInspector(byte[] payload) {
-        int seq = payload[2] & 0xFF;
-        byte cmd = payload[3];
+        int seq = payload[BLE_SEQ] & 0xFF;
+        byte cmd = payload[BLE_CMD];
         byte[] frame = buildUartFrame(payload);
         int trailer = frame.length - 4;
         SpannableStringBuilder uart = new SpannableStringBuilder();
@@ -410,30 +419,32 @@ public class MainActivity extends Activity implements RemoteDashboard.Actions {
         appendHex(uart, frame, trailer, trailer + 2, 0xFFABBACE);
         appendHex(uart, frame, trailer + 2, frame.length, RemoteDashboard.GREEN);
 
-        dashboard.showPacket(cmdName(cmd) + " · SEQ " + seq, toHex(payload, 0, payload.length), uart);
+        dashboard.showPacket(BLE_GROUP_ID + " · " + cmdName(cmd) + " · SEQ " + seq,
+                toHex(payload, 0, payload.length), uart);
     }
 
     private static byte[] buildBlePayload(int seq, byte cmd, byte[] params) {
-        byte[] payload = new byte[5 + params.length];
+        byte[] payload = new byte[BLE_PARAMS + params.length];
         payload[0] = MAGIC_0;
         payload[1] = MAGIC_1;
-        payload[2] = (byte) seq;
-        payload[3] = cmd;
-        payload[4] = (byte) params.length;
-        System.arraycopy(params, 0, payload, 5, params.length);
+        System.arraycopy(BLE_GROUP_BYTES, 0, payload, BLE_GROUP_OFFSET, BLE_GROUP_BYTES.length);
+        payload[BLE_SEQ] = (byte) seq;
+        payload[BLE_CMD] = cmd;
+        payload[BLE_PARAM_LEN] = (byte) params.length;
+        System.arraycopy(params, 0, payload, BLE_PARAMS, params.length);
         return payload;
     }
 
     private static byte[] buildUartFrame(byte[] payload) {
-        int paramLength = payload.length - 5;
+        int paramLength = payload.length - BLE_PARAMS;
         int bodyLength = 7 + paramLength;
         byte[] frame = new byte[bodyLength + 2];
         frame[0] = FRAME_H1;
         frame[1] = FRAME_H2;
-        frame[2] = payload[3];
+        frame[2] = payload[BLE_CMD];
         frame[3] = (byte) (1 + paramLength);
-        frame[4] = payload[2];
-        System.arraycopy(payload, 5, frame, 5, paramLength);
+        frame[4] = payload[BLE_SEQ];
+        System.arraycopy(payload, BLE_PARAMS, frame, 5, paramLength);
         frame[bodyLength - 2] = FRAME_T1;
         frame[bodyLength - 1] = FRAME_T2;
         int crc = crc16CcittFalse(frame, bodyLength);

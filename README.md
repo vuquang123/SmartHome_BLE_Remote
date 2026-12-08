@@ -83,6 +83,7 @@ Cần **STM32CubeIDE**, gói **STM32CubeF1** và **ST-Link** để nạp. Tạo 
 
 ## Đấu nối và chạy thử
 
+- App và firmware ESP32 phải cùng dùng ID BLE `Nhom5`. Cài APK mới và nạp lại ESP32 khi nâng cấp từ định dạng gói cũ.
 - Xem [sơ đồ chân và định dạng gói BLE/UART](docs/ARCHITECTURE.md) trước khi nối ESP32 với STM32.
 - Bật Relay 1, đặt PWM 50% và Servo 90°. Mở **Debug → Mở gói HEX** để xem payload BLE và khung UART dự kiến. Sau khi bấm **Hỏi trạng thái**, xem ACK và trạng thái thực tế ở log ESP32.
 - Xem [kịch bản demo và cách quan sát bộ đệm vòng](docs/DEMO.md) hoặc [báo cáo kiến trúc](docs/Bao_Cao_Kien_Truc_va_Phuong_An_Thuc_Hien.docx).

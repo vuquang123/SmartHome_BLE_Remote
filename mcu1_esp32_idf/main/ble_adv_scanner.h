@@ -27,7 +27,7 @@ typedef void (*ble_adv_cmd_cb_t)(const BleAdvCommand_t *cmd, void *ctx);
  * @brief Initialize NimBLE stack in BLE Observer/Scanner mode (connectionless).
  *
  * Parses AD Type 0xFF (Manufacturer Specific Data) formatted as:
- *   [0xFF, 0xFF, 'S', 'H', SEQ, CMD, PARAM_LEN, PARAMS...]
+ *   [0xFF, 0xFF, 'S', 'H', 'N', 'h', 'o', 'm', '5', SEQ, CMD, PARAM_LEN, PARAMS...]
  */
 esp_err_t ble_adv_scanner_init(ble_adv_cmd_cb_t cb, void *ctx);
 

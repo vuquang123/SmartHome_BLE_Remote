@@ -13,6 +13,16 @@ static const char *TAG = "BLE_ADV_SCAN";
 #define MAX_TRACKED_ADVERTISERS 8
 #define BLE_AD_TYPE_MFG_DATA    0xFFU
 
+static const char s_group_id[] = "Nhom5";
+enum {
+    MFG_GROUP_OFFSET = 4,
+    MFG_GROUP_LEN = sizeof(s_group_id) - 1,
+    MFG_SEQ = MFG_GROUP_OFFSET + MFG_GROUP_LEN,
+    MFG_CMD,
+    MFG_PARAM_LEN,
+    MFG_PARAMS
+};
+
 typedef struct {
     bool valid;
     uint8_t addr[6];
@@ -61,26 +71,18 @@ static bool parse_smart_home_mfg_ad(const uint8_t *adv_data, uint8_t adv_len,
         const uint8_t *payload = &adv_data[offset + 2U];
         uint8_t payload_len = (uint8_t)(ad_len - 1U);
 
-        /*
-         * Expected Manufacturer Specific Data payload:
-         * [0..1]: Company ID 0xFFFF (little-endian: 0xFF, 0xFF)
-         * [2..3]: Magic ID "SH" (0x53, 0x48)
-         * [4]:    SEQ
-         * [5]:    CMD
-         * [6]:    PARAM_LEN
-         * [7..]:  PARAMS[PARAM_LEN]
-         */
-        if (ad_type == BLE_AD_TYPE_MFG_DATA && payload_len >= 7U) {
+        if (ad_type == BLE_AD_TYPE_MFG_DATA && payload_len >= MFG_PARAMS) {
             if (payload[0] == BLE_ADV_COMPANY_ID_LO &&
                 payload[1] == BLE_ADV_COMPANY_ID_HI &&
                 payload[2] == BLE_ADV_MAGIC_0 &&
-                payload[3] == BLE_ADV_MAGIC_1) {
+                payload[3] == BLE_ADV_MAGIC_1 &&
+                memcmp(&payload[MFG_GROUP_OFFSET], s_group_id, MFG_GROUP_LEN) == 0) {
 
-                uint8_t seq = payload[4];
-                uint8_t cmd = payload[5];
-                uint8_t param_len = payload[6];
+                uint8_t seq = payload[MFG_SEQ];
+                uint8_t cmd = payload[MFG_CMD];
+                uint8_t param_len = payload[MFG_PARAM_LEN];
 
-                if ((uint16_t)(7U + param_len) == payload_len &&
+                if (MFG_PARAMS + param_len == payload_len &&
                     param_len <= (FRAME_MAX_DATA_LEN - 1U)) {
                     memset(out_cmd, 0, sizeof(*out_cmd));
                     memcpy(out_cmd->addr, disc->addr.val, 6);
@@ -89,7 +91,7 @@ static bool parse_smart_home_mfg_ad(const uint8_t *adv_data, uint8_t adv_len,
                     out_cmd->cmd = cmd;
                     out_cmd->param_len = param_len;
                     if (param_len > 0U) {
-                        memcpy(out_cmd->params, &payload[7], param_len);
+                        memcpy(out_cmd->params, &payload[MFG_PARAMS], param_len);
                     }
                     return true;
                 }
@@ -168,7 +170,8 @@ static void ble_adv_start_scan(void)
     if (rc != 0) {
         ESP_LOGE(TAG, "ble_gap_disc failed: rc=%d", rc);
     } else {
-        ESP_LOGI(TAG, "BLE connectionless advertising scanner started (Magic='SH', ID=0xFFFF)");
+        ESP_LOGI(TAG, "BLE advertising scanner started (Company=0xFFFF, Magic='SH', Group='%s')",
+                 s_group_id);
     }
 }
 

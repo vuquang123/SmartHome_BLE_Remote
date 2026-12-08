@@ -1,7 +1,7 @@
 # Demo và vấn đáp
 
 ## 1. Kịch bản trình diễn
-1. **Demo BLE $\rightarrow$ UART $\rightarrow$ Ngoại vi:** Dùng app **nRF Connect** (hoặc app Android) phát gói `53 48 01 01 02 01 01` $\rightarrow$ ESP32 bắt gói BLE, gửi Frame UART $\rightarrow$ STM32 bật Relay 1/LED0, trả `CMD_ACK` kèm trạng thái về màn hình monitor ESP32.
+1. **Demo BLE $\rightarrow$ UART $\rightarrow$ Ngoại vi:** Dùng app **nRF Connect** (hoặc app Android) phát gói `53 48 4E 68 6F 6D 35 01 01 02 01 01` $\rightarrow$ ESP32 bắt gói BLE, gửi Frame UART $\rightarrow$ STM32 bật Relay 1/LED0, trả `CMD_ACK` kèm trạng thái về màn hình monitor ESP32.
 2. **Chứng minh Circular Buffer trên SRAM (`pHead != pTail`):** Mở **Live Expressions** trên STM32CubeIDE theo dõi `g_uart2_rx_cb.buffer` (`0x2000xxxx`), `g_uart2_rx_cb.pHead`, `g_uart2_rx_cb.pTail`.
 3. **Chứng minh chống nhiễu & CRC/NACK/Retry:** Trên monitor ESP32, nhấn phím **`e`** $\rightarrow$ ESP32 cố tình chèn 3 byte nhiễu + làm sai `CRC_L` ở lần gửi 1 $\rightarrow$ STM32 loại nhiễu, phát hiện sai CRC, trả `CMD_NACK (BAD_CRC)` $\rightarrow$ ESP32 tự động gửi lại lần 2 và nhận `CMD_ACK`.
 

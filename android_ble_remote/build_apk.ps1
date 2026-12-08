@@ -91,8 +91,8 @@ try {
         --java $stageGen `
         --min-sdk-version 26 `
         --target-sdk-version 34 `
-        --version-code 3 `
-        --version-name "1.1.1" `
+        --version-code 4 `
+        --version-name "1.2" `
         $compiledZip
     if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed ($LASTEXITCODE)" }
 

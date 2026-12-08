@@ -444,7 +444,7 @@ def populate_report(doc: DocxBuilder) -> None:
         headers=["Hạng mục", "Phương án đã chốt", "Chi tiết kỹ thuật cốt lõi"],
         rows=[
             ["Thiết bị gửi (App)", "Google Pixel 6 (Android)", "File APK SmartHome_BLE_Remote_Pixel6.apk (signed v2/v3, minSdk 26, targetSdk 34) + hỗ trợ nRF Connect."],
-            ["Chặng không dây", "BLE Legacy Advertising (Cách A)", "Connectionless (không cần pair), Manufacturer Data Company ID 0xFFFF, Magic \"SH\" (0x53 0x48) + SEQ chống lặp."],
+            ["Chặng không dây", "BLE Legacy Advertising (Cách A)", "Manufacturer Data dùng Company ID 0xFFFF, Magic \"SH\", ID nhóm Nhom5 và SEQ chống lặp."],
             ["MCU1 (Cầu nối)", "ESP32 (ESP-IDF v6.1)", "NimBLE Observer/Scanner (filter_duplicates = 0), đóng gói UART Frame, chờ ACK/NACK và retry tối đa 3 lần."],
             ["Chặng có dây", "UART 115200 bps 8N1", "Khung truyền chuẩn Analog Devices Figure 13: 0xAB 0xCD | CMD | DL | DATA | 0xE1 0xE2 | CRC16_H | CRC16_L."],
             ["MCU2 (Điều khiển)", "STM32F103RCT6 (STM32CubeIDE)", "ARM Cortex-M3, 256 KB Flash, 48 KB SRAM. Cấu hình thanh ghi trực tiếp USART2 (0x40004400) trên APB1 36 MHz."],
@@ -481,7 +481,7 @@ def populate_report(doc: DocxBuilder) -> None:
                 [
                     ("NÚT 0: GOOGLE PIXEL 6\n", {"bold": True, "color": "1E3A8A", "size_half_pt": 20}),
                     ("App SmartHome BLE (.apk)\n", {"bold": True, "size_half_pt": 19}),
-                    ("Phát BLE Advertising (0xFF)\nID 0xFFFF | \"SH\" | SEQ | CMD | PARAMS", {"size_half_pt": 18}),
+                    ("Phát BLE Advertising (0xFF)\n0xFFFF | \"SH\" | Nhom5 | SEQ | CMD | LEN | PARAMS", {"size_half_pt": 18}),
                 ],
                 [
                     ("── BLE 2.4 GHz ──▶\n", {"bold": True, "color": "0369A1", "size_half_pt": 19}),
@@ -490,7 +490,7 @@ def populate_report(doc: DocxBuilder) -> None:
                 [
                     ("NÚT 1: MCU1 — ESP32\n", {"bold": True, "color": "065F46", "size_half_pt": 20}),
                     ("ESP-IDF v6.1 (NimBLE)\n", {"bold": True, "size_half_pt": 19}),
-                    ("Scan Adv → Lọc \"SH\" + SEQ\nĐóng Frame ADI Fig.13\nChờ ACK / Retry tối đa 3 lần", {"size_half_pt": 18}),
+                    ("Scan Adv → Lọc \"SH\" và Nhom5\nChống lặp theo SEQ, đóng frame UART\nChờ ACK / Retry tối đa 3 lần", {"size_half_pt": 18}),
                 ],
                 [
                     ("══ UART 115200 ══▶\n", {"bold": True, "color": "9A3412", "size_half_pt": 19}),
@@ -548,10 +548,11 @@ def populate_report(doc: DocxBuilder) -> None:
         rows=[
             ["0 .. 1", "Company ID", "2 byte", "0xFFFF (mã thử nghiệm Bluetooth SIG; gửi little-endian FF FF)."],
             ["2 .. 3", "Magic ID", "2 byte", "0x53 0x48 (ký tự ASCII \"SH\" – Smart Home) để ESP32 lọc bỏ các thiết bị BLE lạ xung quanh."],
-            ["4", "SEQ", "1 byte", "Số thứ tự gói (1..255), tự tăng mỗi lần bấm lệnh trên Pixel 6 để ESP32 chỉ xử lý lệnh mới."],
-            ["5", "CMD", "1 byte", "Mã lệnh điều khiển (0x01..0x05), dùng thống nhất với tầng UART."],
-            ["6", "PARAM_LEN", "1 byte", "Số byte tham số theo sau (0..31 byte)."],
-            ["7 ..", "PARAMS", "PARAM_LEN byte", "Tham số chi tiết (ví dụ Relay: [relay_id, state]; PWM: [1, duty]; Servo: [angle])."],
+            ["4 .. 8", "Group ID", "5 byte", "ASCII Nhom5 (4E 68 6F 6D 35). ESP32 chỉ nhận lệnh có ID này."],
+            ["9", "SEQ", "1 byte", "Số thứ tự gói (1..255), tự tăng mỗi lần bấm lệnh trên Pixel 6 để ESP32 chỉ xử lý lệnh mới."],
+            ["10", "CMD", "1 byte", "Mã lệnh điều khiển (0x01..0x05), dùng thống nhất với tầng UART."],
+            ["11", "PARAM_LEN", "1 byte", "Số byte tham số theo sau."],
+            ["12 ..", "PARAMS", "PARAM_LEN byte", "Tham số điều khiển theo từng lệnh."],
         ],
         col_widths=[1000, 1600, 1400, 5355],
     )

@@ -80,9 +80,9 @@ static void bridge_uart_tx_task(void *pvParameters)
 static void print_console_help(void)
 {
     printf("\n================ MCU1 (ESP32) -> MCU2 (STM32F103RCT6) ================\n");
-    printf("BLE Advertising format (Company ID 0xFFFF, Magic 'SH'):\n");
-    printf("  [53 48 SEQ CMD PARAM_LEN PARAMS...]\n");
-    printf("  Example Relay 1 ON: 53 48 01 01 02 01 01\n");
+    printf("BLE Advertising format (Company ID 0xFFFF, Magic 'SH', Group 'Nhom5'):\n");
+    printf("  [53 48 4E 68 6F 6D 35 SEQ CMD PARAM_LEN PARAMS...]\n");
+    printf("  Example Relay 1 ON: 53 48 4E 68 6F 6D 35 01 01 02 01 01\n");
     printf("Local Monitor Test Keys:\n");
     printf("  [1] Relay 1 ON      [0] Relay 1 OFF\n");
     printf("  [2] Relay 2 ON      [3] Relay 2 OFF\n");
